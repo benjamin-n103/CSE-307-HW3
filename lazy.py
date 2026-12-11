@@ -19,22 +19,33 @@ class LazyValue:
 
     def __init__(self, thunk: Callable[[], Any]) -> None:
         """Store the zero-argument callable `thunk`; do NOT call it yet."""
-        raise NotImplementedError
+        self.dfr_calc = thunk
+        self.thunk_val = None
+        self.evaluated: bool = False
+    
 
     def force(self) -> Any:
         """Call the thunk on the first invocation and cache the result;
         return the cached value on every later call. The thunk must never
         execute more than once."""
-        raise NotImplementedError
+        if (self.is_evaluated()):
+            return self.thunk_val
+        else:
+            self.thunk_val = self.dfr_calc()
+            self.evaluated = True
+            return self.thunk_val
+
 
     def is_evaluated(self) -> bool:
         """True if this value has already been forced, False otherwise."""
-        raise NotImplementedError
+        return self.evaluated
 
     def map(self, f: Callable[[Any], Any]) -> "LazyValue":
         """Return a new LazyValue that, when forced, applies f to the result
         of forcing self. The new thunk must be a closure capturing self and f."""
-        raise NotImplementedError
+        def mapped_thunk():
+            return f(self.force)
+        return LazyValue(mapped_thunk)
 
 
 if __name__ == "__main__":
