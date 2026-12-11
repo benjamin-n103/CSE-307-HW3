@@ -83,19 +83,25 @@ let iterate (f : 'a -> 'a) (x : 'a) : 'a stream =
 
 (* must use iterate *)
 let naturals : int stream =
-  Empty
+  iterate (fun x -> x + 1) 0
 
 (* must use iterate, with a partial application or closure over k *)
 let powers_of (k : int) : int stream =
-  failwith "TODO"
+  iterate (fun x -> x * k) 1
 
 (* must use zip_with in a self-referential definition; must NOT use iterate *)
 let fibs : int stream =
-  Empty
+  let rec fibs_rec = 
+  Cons(0, lazy (Cons (1, lazy (zip_with (+) fibs_rec (tail fibs_rec)))))
+  in fibs_rec
 
 (* sieve of Eratosthenes; must use filter; no hard-coded primes *)
 let primes : int stream =
-  Empty
+  let rec sieve s = match s with
+  | Empty -> Empty
+  | Cons (h,t) -> 
+      Cons (h, lazy (sieve (filter (fun n -> n mod h <> 0) (Lazy.force t))))
+  in sieve (drop 2 naturals)
 
 (* ------------------------------------------------------------------ *)
 (* 1.4  Test suite (ungraded; see Section 1.4 of the assignment)       *)
