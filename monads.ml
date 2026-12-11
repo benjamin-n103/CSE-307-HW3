@@ -1,6 +1,6 @@
 (* CSE 307 -- Assignment III, Part 2: Monadic Programming in OCaml
-   Name:
-   SBU ID:
+   Name: Benjamin Ng
+   SBU ID: 116146294
 
    Replace every stub with a working implementation. You may add helper
    functions and add the `rec` keyword wherever you need it, but do NOT

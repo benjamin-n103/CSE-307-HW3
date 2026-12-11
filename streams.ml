@@ -1,6 +1,6 @@
 (* CSE 307 -- Assignment III, Part 1: Lazy Streams in OCaml
-   Name:
-   SBU ID:
+   Name: Benjamin Ng
+   SBU ID: 116146294
 
    Replace every stub with a working implementation. You may add helper
    functions and add the `rec` keyword wherever you need it, but do NOT
@@ -16,17 +16,28 @@ type 'a stream =
   | Empty
   | Cons of 'a * 'a stream Lazy.t
 
-let head (s : 'a stream) : 'a =
-  failwith "TODO"
+let head (s : 'a stream) : 'a = match s with
+  | Empty -> failwith "Stream is Empty"
+  | Cons(head, _) -> head
 
-let tail (s : 'a stream) : 'a stream =
-  failwith "TODO"
+let tail (s : 'a stream) : 'a stream = match s with
+  | Empty -> failwith "Stream is Empty"
+  | Cons(_, lazy Empty) -> failwith "Tail is Empty"
+  | Cons(_, t) -> Lazy.force t
 
 let take (n : int) (s : 'a stream) : 'a list =
-  failwith "TODO"
+  let rec take_rec a b =
+    if a = 0 then [] else match b with
+      | Empty -> []
+      | Cons(h, t) -> if a = 1 then [h] else h :: take_rec (a-1) (Lazy.force t)
+  in take_rec n s
 
 let drop (n : int) (s : 'a stream) : 'a stream =
-  failwith "TODO"
+  let rec drop_rec a b = 
+    if a = 0 then b else match b with
+      | Empty -> Empty
+      | Cons(_, t) -> drop_rec (a-1) (Lazy.force t)
+  in drop_rec n s
 
 (* ------------------------------------------------------------------ *)
 (* 1.2  Higher-order stream combinators                               *)
