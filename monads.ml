@@ -13,10 +13,12 @@
 (* ------------------------------------------------------------------ *)
 
 let return_opt (x : 'a) : 'a option =
-  failwith "TODO"
+  Some x
 
 let bind_opt (m : 'a option) (f : 'a -> 'b option) : 'b option =
-  failwith "TODO"
+  match m with
+  | None -> None
+  | Some k -> f k
 
 let ( let* ) = bind_opt
 
