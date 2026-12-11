@@ -44,16 +44,33 @@ let drop (n : int) (s : 'a stream) : 'a stream =
 (* ------------------------------------------------------------------ *)
 
 let map (f : 'a -> 'b) (s : 'a stream) : 'b stream =
-  failwith "TODO"
+  let rec map_rec a b = match b with
+    | Empty -> Empty
+    | Cons (h,t) -> Cons (a h, lazy (map_rec a (Lazy.force t)))
+  in map_rec f s
 
 let filter (p : 'a -> bool) (s : 'a stream) : 'a stream =
-  failwith "TODO"
+  let rec flt_rec a b = match b with
+    | Empty -> Empty
+    | Cons (h,t) -> 
+      if a h
+      then Cons (h, lazy (flt_rec a (Lazy.force t)))
+      else flt_rec a (Lazy.force t)
+  in flt_rec p s 
 
 let zip_with (f : 'a -> 'b -> 'c) (s1 : 'a stream) (s2 : 'b stream) : 'c stream =
-  failwith "TODO"
+  let rec zip_rec zip a b = match a with
+    | Empty -> Empty
+    | Cons (ah,at) -> match b with
+      | Empty -> Empty
+      | Cons (bh,bt) -> Cons ((zip ah bh), lazy (zip_rec zip (Lazy.force at) (Lazy.force bt)))
+  in zip_rec f s1 s2
 
 let iterate (f : 'a -> 'a) (x : 'a) : 'a stream =
-  failwith "TODO"
+  let rec itr_rec itr inp = 
+    let fx = itr inp in
+      Cons((fx), lazy(itr_rec itr (fx)))
+  in Cons(x, lazy(itr_rec f x))
 
 (* ------------------------------------------------------------------ *)
 (* 1.3  Infinite stream constructions                                 *)
